@@ -6,9 +6,10 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
+
 	rl "github.com/go-hypercube/go-hypercube/ratelimiter"
 	"github.com/go-hypercube/go-hypercube/ratelimiter/engine"
-	"strings"
 )
 
 // Dialect selects SQL syntax and locking behavior.
@@ -42,6 +43,7 @@ func New(db *sql.DB, d Dialect, p rl.Policy, namespace string) (*Limiter, error)
 	}
 	return &Limiter{db: db, dialect: d, policy: p, scope: p.Scope(namespace)}, nil
 }
+
 func (l *Limiter) bind(q string) string {
 	if l.dialect != PostgreSQL {
 		return q
@@ -49,6 +51,7 @@ func (l *Limiter) bind(q string) string {
 	n := 0
 	return replaceParams(q, &n)
 }
+
 func replaceParams(q string, n *int) string {
 	var b strings.Builder
 	for _, r := range q {
@@ -61,6 +64,7 @@ func replaceParams(q string, n *int) string {
 	}
 	return b.String()
 }
+
 func (l *Limiter) clock() string {
 	switch l.dialect {
 	case PostgreSQL:
@@ -108,6 +112,7 @@ func (l *Limiter) Allow(ctx context.Context, key string, cost int64) (rl.Result,
 	}
 	return result, nil
 }
+
 func (l *Limiter) allow(ctx context.Context, key string, cost int64) (rl.Result, error) {
 	tx, e := l.db.BeginTx(ctx, nil)
 	if e != nil {
