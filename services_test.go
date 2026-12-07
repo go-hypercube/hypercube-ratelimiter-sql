@@ -43,6 +43,7 @@ func TestServices(t *testing.T) {
 			}
 			first, second := open(), open()
 			ratelimitertest.Run(t, func(t *testing.T, p rl.Policy) (rl.Limiter, rl.Limiter) {
+				t.Helper()
 				namespace := "test:" + rand.Text()
 				l, err := New(first, tc.dialect, p, namespace)
 				if err != nil {

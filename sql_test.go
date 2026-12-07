@@ -3,13 +3,14 @@ package sql
 import (
 	"context"
 	"database/sql"
-	rl "github.com/go-hypercube/go-hypercube/ratelimiter"
-	_ "github.com/mattn/go-sqlite3"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	rl "github.com/go-hypercube/go-hypercube/ratelimiter"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 func TestSQLite(t *testing.T) {
@@ -21,12 +22,12 @@ func TestSQLite(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			defer db.Close()
+			defer func() { _ = db.Close() }()
 			db2, e := sql.Open("sqlite3", dsn)
 			if e != nil {
 				t.Fatal(e)
 			}
-			defer db2.Close()
+			defer func() { _ = db2.Close() }()
 			p := rl.Policy{Algorithm: a, Limit: 10, Period: 24 * time.Hour}
 			l, e := New(db, SQLite, p, "test")
 			if e != nil {

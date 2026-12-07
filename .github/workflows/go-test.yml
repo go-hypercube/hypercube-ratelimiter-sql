@@ -12,33 +12,84 @@ jobs:
     name: test
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: hypercube_test
+          POSTGRES_USER: hypercube
+          POSTGRES_PASSWORD: localtest
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd "pg_isready -U hypercube -d hypercube_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: hypercube_test
+          MYSQL_USER: hypercube
+          MYSQL_PASSWORD: localtest
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+          - 13306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uhypercube -plocaltest"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+
+    defaults:
+      run:
+        working-directory: hypercube-ratelimiter-sql
+
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: hypercube-ratelimiter-sql
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          ref: main
+          path: go-hypercube
       - uses: actions/setup-go@v7
         with:
-          go-version-file: "./go.mod"
-          ache-dependency-path: "./go.mod"
+          go-version-file: "./hypercube-ratelimiter-sql/go.mod"
+          cache-dependency-path: "./hypercube-ratelimiter-sql/go.sum"
           cache: true
 
       - name: Download dependencies
         run: go mod download
 
       - name: Run tests with race
-        run: go test -race ./...
+        env:
+          POSTGRES_DSN: postgres://hypercube:localtest@127.0.0.1:15432/hypercube_test?sslmode=disable
+          MYSQL_DSN: hypercube:localtest@tcp(127.0.0.1:13306)/hypercube_test?parseTime=true&loc=UTC
+        run: go test -race -count=1 -timeout=5m -v ./...
 
   lint:
     name: lint
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: hypercube-ratelimiter-sql
+
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: hypercube-ratelimiter-sql
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          ref: main
+          path: go-hypercube
       - uses: actions/setup-go@v7
         with:
-          go-version-file: "./go.mod"
-          ache-dependency-path: "./go.mod"
+          go-version-file: "./hypercube-ratelimiter-sql/go.mod"
+          cache-dependency-path: "./hypercube-ratelimiter-sql/go.sum"
           cache: true
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: latest
+          working-directory: hypercube-ratelimiter-sql
