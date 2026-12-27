@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/go-hypercube/go-hypercube/database"
+
 	rl "github.com/go-hypercube/go-hypercube/ratelimiter"
 	"github.com/go-hypercube/go-hypercube/ratelimiter/engine"
 )
@@ -38,7 +40,10 @@ func New(db *sql.DB, d Dialect, p rl.Policy, namespace string) (*Limiter, error)
 	if e != nil {
 		return nil, e
 	}
-	if db == nil || (d != PostgreSQL && d != MySQL && d != SQLite) {
+	if db == nil {
+		return nil, fmt.Errorf("SQL rate limiter: %w", database.ErrDatabaseRequired)
+	}
+	if d != PostgreSQL && d != MySQL && d != SQLite {
 		return nil, fmt.Errorf("ratelimiter: invalid SQL configuration")
 	}
 	return &Limiter{db: db, dialect: d, policy: p, scope: p.Scope(namespace)}, nil
