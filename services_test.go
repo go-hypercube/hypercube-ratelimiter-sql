@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-hypercube/go-hypercube/database"
+
 	rl "github.com/go-hypercube/go-hypercube/ratelimiter"
 	"github.com/go-hypercube/go-hypercube/ratelimiter/ratelimitertest"
 	_ "github.com/go-sql-driver/mysql"
@@ -18,9 +20,9 @@ import (
 func TestServices(t *testing.T) {
 	for _, tc := range []struct {
 		env, driver string
-		dialect     Dialect
+		dialect     database.Dialect
 	}{
-		{"POSTGRES_DSN", "pgx", PostgreSQL}, {"MYSQL_DSN", "mysql", MySQL},
+		{"POSTGRES_DSN", "pgx", database.Postgres}, {"MYSQL_DSN", "mysql", database.MySQL},
 	} {
 		t.Run(tc.env, func(t *testing.T) {
 			dsn := os.Getenv(tc.env)
@@ -65,7 +67,7 @@ func TestServices(t *testing.T) {
 					ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 					defer cancel()
 					for _, table := range []string{"hypercube_ratelimiter_events", "hypercube_ratelimiter_state"} {
-						if _, err := first.ExecContext(ctx, l.bind("DELETE FROM "+table+" WHERE scope=?"), l.scope); err != nil {
+						if _, err := first.ExecContext(ctx, l.dialect.Bind("DELETE FROM "+table+" WHERE scope=?"), l.scope); err != nil {
 							t.Errorf("cleanup test namespace: %v", err)
 						}
 					}

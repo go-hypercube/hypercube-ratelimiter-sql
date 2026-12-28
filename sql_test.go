@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-hypercube/go-hypercube/database"
+
 	rl "github.com/go-hypercube/go-hypercube/ratelimiter"
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -29,11 +31,11 @@ func TestSQLite(t *testing.T) {
 			}
 			defer func() { _ = db2.Close() }()
 			p := rl.Policy{Algorithm: a, Limit: 10, Period: 24 * time.Hour}
-			l, e := New(db, SQLite, p, "test")
+			l, e := New(db, database.SQLite, p, "test")
 			if e != nil {
 				t.Fatal(e)
 			}
-			other, _ := New(db2, SQLite, p, "test")
+			other, _ := New(db2, database.SQLite, p, "test")
 			if e = l.Migrate(ctx); e != nil {
 				t.Fatal(e)
 			}
@@ -64,7 +66,7 @@ func TestSQLite(t *testing.T) {
 			if e != nil || r.Allowed {
 				t.Fatal(r, e)
 			}
-			isolated, _ := New(db, SQLite, p, "other")
+			isolated, _ := New(db, database.SQLite, p, "other")
 			r, e = isolated.Allow(ctx, "user", 10)
 			if e != nil || !r.Allowed {
 				t.Fatal(r, e)
