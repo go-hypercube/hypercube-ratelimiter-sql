@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/go-hypercube
-          ref: main
+          ref: 8a71b5dd09fa64e93565059a27bbe31fd60fcce9
           path: go-hypercube
       - uses: actions/setup-go@v7
         with:
@@ -101,7 +101,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/go-hypercube
-          ref: main
+          ref: 8a71b5dd09fa64e93565059a27bbe31fd60fcce9
           path: go-hypercube
       - uses: actions/setup-go@v7
         with:
