@@ -39,6 +39,7 @@ func TestSQLite(t *testing.T) {
 			if e = l.Migrate(ctx); e != nil {
 				t.Fatal(e)
 			}
+			assertNumericPrimaryKeys(t, db, database.SQLite, "hypercube_ratelimiter_state", "hypercube_ratelimiter_events")
 			var wg sync.WaitGroup
 			var accepted atomic.Int64
 			for i := 0; i < 30; i++ {
