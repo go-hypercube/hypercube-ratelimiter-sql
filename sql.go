@@ -45,8 +45,8 @@ func (l *Limiter) Migrate(ctx context.Context) error {
 		expiryIndex = ", INDEX hypercube_ratelimiter_expiry (scope,expires)"
 	}
 	for _, q := range []string{
-		"CREATE TABLE IF NOT EXISTS hypercube_ratelimiter_state (scope CHAR(64) NOT NULL, key_hash CHAR(64) NOT NULL, state TEXT NOT NULL, expires BIGINT NOT NULL, PRIMARY KEY(scope,key_hash)" + expiryIndex + ")" + suffix,
-		"CREATE TABLE IF NOT EXISTS hypercube_ratelimiter_events (scope CHAR(64) NOT NULL,key_hash CHAR(64) NOT NULL, at_us BIGINT NOT NULL,cost BIGINT NOT NULL, PRIMARY KEY(scope,key_hash,at_us))" + suffix,
+		"CREATE TABLE IF NOT EXISTS hypercube_ratelimiter_state (id " + generatedPrimaryKey(l.dialect) + ", scope CHAR(64) NOT NULL, key_hash CHAR(64) NOT NULL, state TEXT NOT NULL, expires BIGINT NOT NULL, UNIQUE(scope,key_hash)" + expiryIndex + ")" + suffix,
+		"CREATE TABLE IF NOT EXISTS hypercube_ratelimiter_events (id " + generatedPrimaryKey(l.dialect) + ", scope CHAR(64) NOT NULL,key_hash CHAR(64) NOT NULL, at_us BIGINT NOT NULL,cost BIGINT NOT NULL, UNIQUE(scope,key_hash,at_us))" + suffix,
 	} {
 		if _, e := l.db.ExecContext(ctx, q); e != nil {
 			return fmt.Errorf("ratelimiter migrate: %w", e)
@@ -127,7 +127,7 @@ func (l *Limiter) allow(ctx context.Context, key string, cost int64) (rl.Result,
 		if _, e = tx.ExecContext(ctx, l.dialect.Bind("DELETE FROM hypercube_ratelimiter_events WHERE scope=? AND key_hash=?"), l.scope, key); e != nil {
 			return rl.Result{}, e
 		}
-		// Merge same-timestamp events for the compound primary key.
+		// Merge same-timestamp events for the timestamp uniqueness constraint.
 		events := make(map[int64]int64)
 		for _, event := range s.Events {
 			events[event.At] += event.Cost

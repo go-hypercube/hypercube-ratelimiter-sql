@@ -63,6 +63,7 @@ func TestServices(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
+				assertNumericPrimaryKeys(t, first, tc.dialect, "hypercube_ratelimiter_state", "hypercube_ratelimiter_events")
 				t.Cleanup(func() {
 					ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 					defer cancel()
